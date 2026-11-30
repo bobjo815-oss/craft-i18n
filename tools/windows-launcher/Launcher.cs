@@ -11,12 +11,9 @@ using System.Windows.Forms;
 
 internal static class Launcher
 {
-    private static readonly Dictionary<string, Version> Versions =
-        new Dictionary<string, Version>(StringComparer.OrdinalIgnoreCase) {
-            {"PdfCraft", new Version(0, 13, 0)}, {"DesignCraft", new Version(0, 12, 0)},
-            {"PhotoCraft", new Version(0, 15, 1)}, {"VectorCraft", new Version(0, 16, 0)},
-            {"FilmCraft", new Version(0, 12, 0)}
-        };
+    private static readonly string[] Apps = {
+        "PdfCraft", "DesignCraft", "PhotoCraft", "VectorCraft", "FilmCraft"
+    };
 
     private sealed class ReleaseClient : WebClient
     {
@@ -58,15 +55,54 @@ internal static class Launcher
         return "https://github.com/storytold/" + app.ToLowerInvariant() + "/releases";
     }
 
-    private static void Launch(string app)
+    private static string AppExecutable(string app)
     {
-        var directory = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
-            "..", app.ToLowerInvariant(), "dist", "korean"));
-        var start = new ProcessStartInfo(Path.Combine(directory, app.ToLowerInvariant() + ".exe"));
-        start.WorkingDirectory = directory;
-        start.UseShellExecute = false;
-        if (app == "PdfCraft") start.Arguments = "--language ko";
-        using (Process process = Process.Start(start)) { }
+        return Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,
+            "..", app.ToLowerInvariant(), "dist", "korean", app.ToLowerInvariant() + ".exe"));
+    }
+
+    internal static Version InstalledVersion(string executable)
+    {
+        if (!File.Exists(executable)) return null;
+        var info = FileVersionInfo.GetVersionInfo(executable);
+        foreach (var value in new[] { info.ProductVersion, info.FileVersion }) {
+            var match = Regex.Match(value ?? "", @"^([0-9]+\.[0-9]+\.[0-9]+)(?:\.0)?$");
+            var version = match.Success ? StableVersion(match.Groups[1].Value) : null;
+            if (version != null && version > new Version(0, 0, 0)) return version;
+        }
+        var marker = Path.Combine(Path.GetDirectoryName(executable), "version.txt");
+        return File.Exists(marker) ? StableVersion(File.ReadAllText(marker).Trim()) : null;
+    }
+
+    internal static ProcessStartInfo BuildStartInfo(string app, string file)
+    {
+        var executable = AppExecutable(app);
+        var start = new ProcessStartInfo(executable) {
+            WorkingDirectory = Path.GetDirectoryName(executable),
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+        if (app == "PdfCraft") {
+            start.Arguments = "--language ko";
+            start.EnvironmentVariables["PDFCRAFT_KOREAN_LAUNCHER"] = "1";
+            var tesseract = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Tesseract-OCR", "tesseract.exe");
+            var tessdata = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Craft", "OCR", "tessdata");
+            if (File.Exists(tesseract) && String.IsNullOrEmpty(start.EnvironmentVariables["PDFCRAFT_TESSERACT"]))
+                start.EnvironmentVariables["PDFCRAFT_TESSERACT"] = tesseract;
+            if (Directory.Exists(tessdata) && String.IsNullOrEmpty(start.EnvironmentVariables["TESSDATA_PREFIX"]))
+                start.EnvironmentVariables["TESSDATA_PREFIX"] = tessdata;
+        }
+        if (file != null) {
+            var fullPath = Path.GetFullPath(file);
+            if (!File.Exists(fullPath)) throw new FileNotFoundException();
+            start.Arguments += " \"" + fullPath + "\"";
+        }
+        return start;
+    }
+
+    private static void Launch(string app, string file)
+    {
+        using (Process process = Process.Start(BuildStartInfo(app, file))) { }
     }
 
     private static void CheckAfterLaunch(string app)
@@ -80,11 +116,13 @@ internal static class Launcher
             if (File.Exists(checkedFile) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(checkedFile)).TotalHours < 24)
                 return;
             File.WriteAllText(checkedFile, "");
+            var installed = InstalledVersion(AppExecutable(app));
+            if (installed == null) return;
             var latest = Latest(app);
-            if (latest <= Versions[app] || (File.Exists(seenFile) && File.ReadAllText(seenFile) == latest.ToString()))
+            if (latest <= installed || (File.Exists(seenFile) && File.ReadAllText(seenFile) == latest.ToString()))
                 return;
             var choice = MessageBox.Show(
-                app + " 공식 버전 " + latest + "이(가) 나왔습니다.\n한국어판의 기준 버전: " + Versions[app] +
+                app + " 공식 버전 " + latest + "이(가) 나왔습니다.\n한국어판의 기준 버전: " + installed +
                 "\n\n공식 변경 사항을 열까요? 한국어판은 별도로 업데이트해야 합니다.",
                 "Craft 한국어 · 새 버전", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             File.WriteAllText(seenFile, latest.ToString());
@@ -98,14 +136,21 @@ internal static class Launcher
     {
         var report = new StringBuilder();
         bool success = true;
-        foreach (var app in Versions.Keys) {
+        foreach (var app in Apps) {
+            Version installed = null;
+            try { installed = InstalledVersion(AppExecutable(app)); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+
+            var local = app + ": 한국어판 " + (installed == null ? "버전 확인 불가" : installed.ToString());
+            if (installed == null) success = false;
             try {
                 var version = Latest(app);
-                report.AppendLine(app + ": 한국어판 " + Versions[app] + " / 공식 " + version +
-                    (version > Versions[app] ? " · 새 공식 버전" : ""));
+                report.AppendLine(local + " / 공식 " + version +
+                    (installed != null && version > installed ? " · 새 공식 버전" : ""));
             } catch (Exception) {
                 success = false;
-                report.AppendLine(app + ": 공식 버전을 확인할 수 없습니다.");
+                report.AppendLine(local + " / 공식 버전 확인 불가");
             }
         }
         if (probe) Console.Write(report.ToString());
@@ -121,16 +166,17 @@ internal static class Launcher
         if (args.Length == 1 && args[0] == "--check") return CheckAll(false);
         if (args.Length == 1 && args[0] == "--probe") return CheckAll(true);
         bool launchOnly = args.Length == 2 && args[1] == "--launch-only";
-        if (!(args.Length == 1 || launchOnly) || !Versions.ContainsKey(args[0])) return 2;
-        foreach (var app in Versions.Keys) {
+        bool openFile = args.Length == 3 && args[1] == "--open";
+        if (!(args.Length == 1 || launchOnly || openFile)) return 2;
+        foreach (var app in Apps) {
             if (!String.Equals(app, args[0], StringComparison.OrdinalIgnoreCase)) continue;
-            try { Launch(app); }
+            try { Launch(app, openFile ? args[2] : null); }
             catch (Exception) {
                 MessageBox.Show(app + " 한국어판 실행 파일을 열 수 없습니다.", "Craft 한국어",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
-            if (!launchOnly) CheckAfterLaunch(app);
+            if (!launchOnly && !openFile) CheckAfterLaunch(app);
             return 0;
         }
         return 2;
