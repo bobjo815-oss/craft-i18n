@@ -3418,3 +3418,6 @@ navigator	Zoom	확대/축소
 	Each	각각
 	The saved panel layout could not be restored.	저장된 패널 레이아웃을 복원할 수 없습니다.
 	It has been preserved. Editing panels or resetting the workspace will replace it.	레이아웃은 보존되었습니다. 패널을 편집하거나 작업 영역을 초기화하면 대체됩니다.
+	Current document	현재 문서
+	All open documents	열려 있는 모든 문서
+	Data Sets as Files is unavailable on the web	웹에서는 데이터 세트를 파일로 내보낼 수 없습니다

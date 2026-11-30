@@ -258,7 +258,7 @@
 	Alternate text on an element without page content is never reached. Remove it or attach the element to content.	페이지 콘텐츠가 없는 요소의 대체 텍스트는 절대 읽히지 않습니다. 제거하거나 요소를 콘텐츠에 연결하세요.
 	Alternate text should not hide annotation	대체 텍스트가 주석을 숨기지 않아야 합니다
 	Alternate text that will never be read	절대 읽히지 않는 대체 텍스트
-	Always use my default zoom and page layout	Always use my default zoom and page layout
+	Always use my default zoom and page layout	항상 기본 확대율과 페이지 배치 사용
 	An action is already running	작업이 이미 실행 중입니다
 	An action with this name already exists.	같은 이름의 동작이 이미 있습니다.
 	an Aruba account needs its domain (the "dominio" Aruba gives with the account): enter it	Aruba 계정에는 도메인(Aruba가 계정과 함께 제공하는 "dominio")이 필요함: 입력하세요
@@ -1505,7 +1505,7 @@ certificate	Key usage	키 용도
 	Loop	Loop
 	Low resolution	저해상도
 	Low Resolution (150 dpi)	저해상도(150 dpi)
-	Lowering this forgets the oldest files. At 0 there is no list.	Lowering this forgets the oldest files. At 0 there is no list.
+	Lowering this forgets the oldest files. At 0 there is no list.	개수를 줄이면 오래된 항목부터 목록에서 사라집니다. 0으로 설정하면 목록을 표시하지 않습니다.
 	Magnification	배율
 	Make accessible	접근성 확보
 	Make Current Properties Default	현재 속성을 기본값으로 설정
@@ -2114,7 +2114,7 @@ certificate	Public key	공개 키
 	Reasons: {reasons}	사유: {reasons}
 	Reassign	다시 지정
 	Recent colours	최근 사용한 색상
-	Recent files to keep	Recent files to keep
+	Recent files to keep	최근 파일 보관 개수
 	Recipients	수신자
 	Recognize scanned text automatically	스캔한 텍스트 자동 인식
 	Recognize Text	텍스트 인식
@@ -3435,3 +3435,27 @@ calendar weekday	We	수
 	This document's script is asking	이 문서의 스크립트가 묻고 있습니다
 	Document: {name}	문서: {name}
 	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	이 요청은 PdfCraft가 아니라 문서에서 온 것입니다. 이 문서를 신뢰하는 경우에만 암호를 입력하세요.
+	Hotbar settings	도구 모음 설정
+	Hotbar settings / add tools	도구 모음 설정 및 도구 추가
+	Remove from hotbar	도구 모음에서 제거
+	Float	띄우기
+	Drag hotbar	도구 모음 끌어서 이동
+	Hotbar tools	도구 모음 설정
+	Close menu	메뉴 닫기
+	Layout & Sizing	배치 및 크기
+	Toolbar size	도구 모음 크기
+	Vertical layout	세로 배치
+	Stick to a side:	화면 가장자리에 고정:
+	Extend the docked toolbar along the entire side. Choose a side above to enable.	고정한 도구 모음을 화면 가장자리 전체로 늘립니다. 위에서 고정 위치를 선택하세요.
+	Full-side strip	가장자리 전체 채우기
+	Add Tools to Hotbar	도구 모음에 도구 추가
+	Search all tools…	모든 도구 검색…
+	Search settings…	설정 검색…
+	General & Interface	일반 및 인터페이스
+	Navigation rail side	탐색 모음 위치
+	Check for updates when PdfCraft starts	PdfCraft를 시작할 때 업데이트 확인
+	Show Page Edge Shadows	페이지 가장자리 그림자 표시
+	Open web and email addresses written in the page text	페이지 본문에 적힌 웹 주소와 이메일 주소 열기
+	Only web (http, https) and email addresses open, and PdfCraft asks first, as for other links.	웹 주소(http, https)와 이메일 주소를 열 수 있습니다. 다른 링크와 마찬가지로 열기 전에 PdfCraft에서 확인을 요청합니다.
+	Invert middle-button drag	가운데 버튼의 드래그 방향 반전
+	Panning or auto-scrolling with the middle (wheel) button moves the page the other way.	가운데 버튼(휠)으로 화면을 이동하거나 자동 스크롤할 때 페이지가 반대 방향으로 움직입니다.
